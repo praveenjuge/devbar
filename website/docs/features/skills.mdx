@@ -1,6 +1,6 @@
 ---
 title: Skills
-description: See every agent skill installed on your Mac, which agents load it, and find duplicates, broken links, and skills that need fixing.
+description: See every agent skill installed on your Mac, which agents load it, search them by name or description, and find duplicates, broken links, and skills that need fixing.
 sidebar:
   icon: sparkles
 ---
@@ -8,8 +8,8 @@ sidebar:
 Coding agents load skills from several folders, and the same skill often ends up in more than one. Choose **Skills…** in the menu to open a window that lists every skill in your home folder, which agents load it, and how big it is.
 
 <Frame caption="The Skills window.">
-  <img src="/screenshots/skills-light.png" width="672" alt="The Skills window listing skills grouped by folder, with Duplicate, lines, and Issues pills" className="dark:hidden" />
-  <img src="/screenshots/skills-dark.png" width="672" alt="The Skills window listing skills grouped by folder, with Duplicate, lines, and Issues pills" className="hidden dark:block" />
+  <img src="/screenshots/skills-light.png" width="672" alt="The Skills window with a search field in its title bar, listing skills grouped by folder, with Duplicate, lines, and Issues pills" className="dark:hidden" />
+  <img src="/screenshots/skills-dark.png" width="672" alt="The Skills window with a search field in its title bar, listing skills grouped by folder, with Duplicate, lines, and Issues pills" className="hidden dark:block" />
 </Frame>
 
 ## Where Devbar looks
@@ -39,7 +39,9 @@ Each row shows the agents that load the skill, the repository it came from when 
 | **2 Issues** | The front matter breaks the [Agent Skills spec](https://agentskills.io/specification): no description, a description over 1,024 characters, or a name that doesn't match its folder or isn't lowercase letters, numbers, and hyphens. Hover to see which. |
 | **Broken Link** | A link in a skill folder points to a folder that's gone. |
 
-## Filter and sort
+## Search, filter, and sort
+
+Type in the search field in the title bar, or press ⌘F, to show only the skills whose name or description contains what you type. Press Esc or click the clear button to see every skill again. Search works together with the filters below.
 
 The bar at the top filters to **All**, **Duplicates**, or **Issues**. **Duplicates** groups copies by name, so you can compare them side by side. Pick an agent to see only the skills it loads; the bottom bar then shows about how many tokens of skill descriptions that agent keeps in context in every session.
 

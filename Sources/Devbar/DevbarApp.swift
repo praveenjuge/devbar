@@ -93,7 +93,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Accessory apps show no menu bar, but its key equivalents still work
-    /// while a window is key (⌘W closes it, ⌘A selects every row in a list).
+    /// while a window is key (⌘W closes it, ⌘A selects every row in a list,
+    /// ⌘V pastes into a text field).
     private static func mainMenu() -> NSMenu {
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
@@ -101,6 +102,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appItem = NSMenuItem()
         appItem.submenu = appMenu
         let editMenu = NSMenu(title: "Edit")
+        // So text fields, such as the Skills search, can cut, copy, and paste.
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let editItem = NSMenuItem()
         editItem.submenu = editMenu

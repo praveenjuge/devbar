@@ -66,6 +66,7 @@ struct SkillsView: View {
     let store: SkillStore
     @State private var selection: Set<Skill.ID> = []
     @State private var filter = SkillFilter.all
+    @State private var query = ""
     @State private var pendingTrash: [Skill] = []
     @State private var previewURL: URL?
     /// Raw value of the agent to show, or empty for every agent.
@@ -79,9 +80,11 @@ struct SkillsView: View {
             .frame(minWidth: 520, idealWidth: 600, minHeight: 280, idealHeight: 480)
             .safeAreaInset(edge: .top, spacing: 0) { toolbar }
             .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+            .searchable(text: $query, placement: .toolbar, prompt: "Name or description")
             .quickLookPreview($previewURL)
             .onChange(of: filter) { selection.formIntersection(displayed.map(\.id)) }
             .onChange(of: agentName) { selection.formIntersection(displayed.map(\.id)) }
+            .onChange(of: query) { selection.formIntersection(displayed.map(\.id)) }
             .alert(trashTitle, isPresented: confirming) {
                 Button("Move to Trash", role: .destructive) {
                     let targets = pendingTrash
@@ -110,8 +113,14 @@ struct SkillsView: View {
         SkillAgent.allCases.filter { agent in store.skills.contains { $0.agents.contains(agent) } }
     }
 
+    private var searchText: String { query.trimmingCharacters(in: .whitespaces) }
+
     private var matching: [Skill] {
-        store.skills.filter { skill in filter.includes(skill) && (agent.map { skill.agents.contains($0) } ?? true) }
+        store.skills.filter { skill in
+            filter.includes(skill) && (agent.map { skill.agents.contains($0) } ?? true)
+                && (searchText.isEmpty || skill.name.localizedStandardContains(searchText)
+                    || skill.description.localizedStandardContains(searchText))
+        }
     }
 
     /// Sections by where skills live; duplicates by name, so copies sit together.
@@ -179,6 +188,8 @@ struct SkillsView: View {
                 systemImage: "sparkles",
                 description: Text("Skills in ~/.claude/skills, ~/.agents/skills, and other agents' skill folders show up here.")
             )
+        } else if groups.isEmpty && !searchText.isEmpty {
+            ContentUnavailableView.search(text: searchText)
         } else if groups.isEmpty {
             ContentUnavailableView(filter.emptyTitle, systemImage: "line.3.horizontal.decrease.circle")
         } else {
@@ -275,6 +286,15 @@ struct SkillsView: View {
         .padding(10)
         .background(.bar)
         .overlay(alignment: .bottom) { Divider() }
+        .background {
+            // ⌘F focuses the title bar's search field, which no menu item reaches.
+            Button("Find") {
+                let search = NSApp.keyWindow?.toolbar?.items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first
+                search?.beginSearchInteraction()
+            }
+            .keyboardShortcut("f")
+            .hidden()
+        }
     }
 
     private var footer: some View {
@@ -520,7 +540,10 @@ final class SkillsWindow {
     }
 
     private func makeWindow(store: SkillStore) -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SkillsView(store: store)))
+        let controller = NSHostingController(rootView: SkillsView(store: store))
+        // Puts the search field in the title bar.
+        controller.sceneBridgingOptions = [.toolbars]
+        let window = NSWindow(contentViewController: controller)
         window.title = "Skills"
         window.styleMask = [.titled, .closable, .resizable, .miniaturizable]
         window.isReleasedWhenClosed = false
