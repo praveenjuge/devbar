@@ -44,6 +44,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
+        if CommandLine.arguments.contains("--dump-vpns") {
+            Task {
+                print(Dump.json(vpns: await VPNScanner.scan()))
+                NSApp.terminate(nil)
+            }
+            return
+        }
         if CommandLine.arguments.contains("--dump-camera") {
             Task {
                 print(Dump.json(camera: await CameraAccess.scan()))
@@ -152,6 +159,14 @@ enum Dump {
     static func json(ports: [ListeningPort]) -> String {
         let rows: [[String: Any]] = ports.map {
             ["port": $0.port, "pid": $0.pid, "process": $0.process, "directory": $0.directory]
+        }
+        let data = (try? JSONSerialization.data(withJSONObject: rows, options: [.sortedKeys, .prettyPrinted])) ?? Data()
+        return String(data: data, encoding: .utf8) ?? "[]"
+    }
+
+    static func json(vpns: [ConnectedVPN]) -> String {
+        let rows: [[String: Any]] = vpns.map {
+            ["id": $0.id, "name": $0.name, "kind": $0.kind as Any]
         }
         let data = (try? JSONSerialization.data(withJSONObject: rows, options: [.sortedKeys, .prettyPrinted])) ?? Data()
         return String(data: data, encoding: .utf8) ?? "[]"

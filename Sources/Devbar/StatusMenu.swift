@@ -2,9 +2,10 @@ import AppKit
 
 /// Native status-item menu (Battery-menu style): one summary row per
 /// provider with its tightest quota window (every window in its submenu),
-/// one row per project with running dev servers, then Caffeinate / Camera,
-/// Worktrees / Skills / Settings, and Quit. All rows are stock menu items: badged rows, plus
-/// native capacity indicators on their own lines. ⌥-clicking the icon
+/// one row per project with running dev servers, one row per connected
+/// VPN, then Caffeinate / Camera, Worktrees / Skills / Settings, and Quit.
+/// All rows are stock menu items: badged rows, plus native capacity
+/// indicators on their own lines. ⌥-clicking the icon
 /// also shows Refresh with the last update time, like Wi-Fi's ⌥ menu.
 @MainActor
 final class StatusMenu: NSObject, NSMenuDelegate {
@@ -16,6 +17,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var refreshItem: NSMenuItem?
     private let caffeinate = Caffeinate()
     private var ports: [ListeningPort] = []
+    private var vpns: [ConnectedVPN] = []
     private var camera: CameraAccess.Scan?
     /// Set when the menu opens with ⌥ held; reveals the Refresh row.
     private var showsDetails = false
@@ -54,6 +56,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             self.rebuild()
         }
         Task {
+            vpns = await VPNScanner.scan()
+            self.rebuild()
+        }
+        Task {
             camera = await CameraAccess.scan()
             self.rebuild()
         }
@@ -72,6 +78,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             addSeparator()
             addPortsSection()
         }
+        addSeparator()
+        addVPNSection()
         addSeparator()
         // Opening the menu already refreshes, so Refresh only shows with ⌥,
         // or while a provider's Keychain message asks for it by name; ⌘R
@@ -144,6 +152,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         rebuild()
         Task {
             await refreshPorts()
+            self.rebuild()
+        }
+        Task {
+            vpns = await VPNScanner.scan()
             self.rebuild()
         }
         Task {
@@ -327,6 +339,25 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         item.target = self
         item.representedObject = port
         return item
+    }
+
+    // MARK: - VPNs
+
+    /// One row per connected VPN: its name, with "VPN" and its app or
+    /// protocol as the subtitle ("VPN · L2TP"), and Disconnect in its
+    /// submenu. Like dev servers, no section header, and with nothing
+    /// connected the section is left out.
+    private func addVPNSection() {
+        for vpn in vpns {
+            let row = NSMenuItem(title: vpn.name, action: nil, keyEquivalent: "")
+            setDetail(["VPN", vpn.kind == vpn.name ? nil : vpn.kind].compactMap { $0 }.joined(separator: " · "), on: row)
+            let actions = NSMenu()
+            let disconnect = action("Disconnect", #selector(disconnectVPN))
+            disconnect.representedObject = vpn
+            actions.addItem(disconnect)
+            row.submenu = actions
+            renderedMenu.addItem(row)
+        }
     }
 
     // MARK: - Camera
@@ -527,6 +558,17 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         PortScanner.stopAll(ports, force: force)
         ports = []
         rebuild()
+    }
+
+    @objc private func disconnectVPN(_ sender: NSMenuItem) {
+        guard let vpn = sender.representedObject as? ConnectedVPN else { return }
+        vpns.removeAll { $0.id == vpn.id }
+        rebuild()
+        Task {
+            if !(await VPNScanner.disconnect(vpn)) { NSSound.beep() }
+            vpns = await VPNScanner.scan()
+            self.rebuild()
+        }
     }
 
     @objc private func revokeCamera(_ sender: NSMenuItem) {

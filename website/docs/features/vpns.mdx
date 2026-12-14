@@ -1,0 +1,23 @@
+---
+title: VPNs
+description: Devbar lists the VPNs you're connected to right now, so you can tell at a glance whether your traffic goes through the office network or Tailscale, and disconnect one in a click.
+sidebar:
+  icon: shield-check
+---
+
+Below the dev servers, the menu lists every VPN that's connected, one row per VPN. Each row shows the VPN's name, with **VPN** and its app or protocol under it, such as **VPN · L2TP**. When nothing is connected, the list doesn't appear.
+
+<Frame caption="Two connected VPNs below a project's dev servers.">
+  <img src="/screenshots/vpns-light.png" width="286" alt="The Devbar menu with a dev server project, then two VPN rows, Acme Office with VPN · L2TP under it and Tailscale with VPN under it, then Caffeinate, Camera, Worktrees, Skills, and Settings" className="dark:hidden" />
+  <img src="/screenshots/vpns-dark.png" width="286" alt="The Devbar menu with a dev server project, then two VPN rows, Acme Office with VPN · L2TP under it and Tailscale with VPN under it, then Caffeinate, Camera, Worktrees, Skills, and Settings" className="hidden dark:block" />
+</Frame>
+
+Devbar checks each time you open the menu, using `scutil --nc list`, the same list macOS keeps for its VPN status. A VPN app such as Tailscale or WireGuard shows the app's name; an L2TP or Cisco IPSec VPN from System Settings shows its protocol.
+
+## Disconnect a VPN
+
+Hover over a VPN and choose **Disconnect**. Devbar runs `scutil --nc stop`, the same as the VPN's own Disconnect button, and the row goes away. If macOS can't find the VPN anymore, Devbar beeps and refreshes the list. To connect again, use the VPN's app or System Settings.
+
+:::note
+macOS leaves IKEv2 VPNs added in **System Settings → VPN** out of that list, so Devbar can't show them.
+:::
