@@ -3,7 +3,7 @@ import AppKit
 /// Native status-item menu (Battery-menu style): one summary row per
 /// provider with its tightest quota window (every window in its submenu),
 /// one row per project with running dev servers, one row per connected
-/// VPN, then Caffeinate / Camera, Worktrees / Skills / Settings, and Quit.
+/// VPN, then Caffeinate / Stay Available in Teams / Camera, Worktrees / Skills / Settings, and Quit.
 /// All rows are stock menu items: badged rows, plus native capacity
 /// indicators on their own lines. ⌥-clicking the icon
 /// also shows Refresh with the last update time, like Wi-Fi's ⌥ menu.
@@ -16,6 +16,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var updateItem: NSMenuItem?
     private var refreshItem: NSMenuItem?
     private let caffeinate = Caffeinate()
+    private let stayAvailable = StayAvailable()
     private var ports: [ListeningPort] = []
     private var vpns: [ConnectedVPN] = []
     private var camera: CameraAccess.Scan?
@@ -104,6 +105,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         caffeinateItem.target = self
         caffeinateItem.state = caffeinate.isOn ? .on : .off
         renderedMenu.addItem(caffeinateItem)
+        let availableItem = action("Stay Available in Teams", #selector(toggleStayAvailable))
+        if stayAvailable.isOn {
+            // On, but doing nothing until macOS allows it.
+            availableItem.state = stayAvailable.hasAccess ? .on : .mixed
+            if !stayAvailable.hasAccess { setDetail("Needs permission in System Settings", on: availableItem) }
+        }
+        renderedMenu.addItem(availableItem)
         let cameraItem = NSMenuItem(title: "Camera", action: nil, keyEquivalent: "")
         cameraItem.submenu = cameraMenu()
         renderedMenu.addItem(cameraItem)
@@ -486,6 +494,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleCaffeinate(_ sender: Any?) {
         caffeinate.toggle()
         onCaffeinateChange(caffeinate.isOn)
+        rebuild()
+    }
+
+    @objc private func toggleStayAvailable(_ sender: Any?) {
+        stayAvailable.toggle()
         rebuild()
     }
 

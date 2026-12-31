@@ -1,0 +1,51 @@
+---
+title: Stay Available in Teams
+description: Keep Microsoft Teams from switching you to Away while your Mac is on but you're not touching it.
+sidebar:
+  icon: message-circle
+---
+
+Teams switches you to **Away** when the mouse and keyboard have been idle for about five minutes. Choose **Stay Available in Teams** in the menu to prevent that. A checkmark shows while it's on. Choose it again to turn it off. It also turns off when you quit Devbar, including when an update restarts it.
+
+<Frame caption="Stay Available in Teams turned on.">
+  <img src="/screenshots/stay-available-light.png" width="294" alt="The Devbar menu with a dev server project, then Caffeinate, Stay Available in Teams with a checkmark, Camera, Worktrees, Skills, and Settings" className="dark:hidden" />
+  <img src="/screenshots/stay-available-dark.png" width="294" alt="The Devbar menu with a dev server project, then Caffeinate, Stay Available in Teams with a checkmark, Camera, Worktrees, Skills, and Settings" className="hidden dark:block" />
+</Frame>
+
+After a minute without input, Devbar sends macOS a mouse move to the spot where the pointer already is. The pointer doesn't move, nothing is clicked or typed, and Devbar never talks to Teams or your Microsoft account. It also keeps the display on, so the screen doesn't lock from being idle.
+
+## Allow it in System Settings
+
+macOS only counts that mouse move from apps you've allowed to control your Mac. Until you allow Devbar, the menu shows **Needs permission in System Settings** and Teams still goes to Away.
+
+<Tabs>
+  <Tab title="macOS 27.3 or later">
+    <Steps>
+      <Step title="Open the setting">
+        Choose **Stay Available in Teams**, then **Open System Settings**. The **System & App Protection Override** list opens.
+      </Step>
+      <Step title="Add Devbar">
+        Click **+** and choose **Devbar** under **Recently Requested**.
+      </Step>
+      <Step title="Allow it">
+        Click **Override System Protections**, click **OK** on each warning, then **Allow System & App Protection Override**. **Choose Apps** isn't enough.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Earlier versions">
+    Choose **Stay Available in Teams**. macOS asks to let Devbar control your Mac. Open System Settings from that message and turn on **Devbar** under **Privacy & Security → Accessibility**.
+  </Tab>
+</Tabs>
+
+You don't need to reopen Devbar. It starts within 30 seconds.
+
+:::note
+This is a powerful permission: macOS warns that an app with it can control your Mac and read your data. Devbar uses it only for this mouse move. If you'd rather not grant it, leave this feature off; nothing else in Devbar needs it.
+:::
+
+## When Teams still changes your status
+
+- The screen is locked, the display is asleep, or the lid is closed. Teams shows Away on a locked Mac, so Devbar pauses and lets the display sleep.
+- You're in a meeting or call, or you set a status yourself. Devbar doesn't change it.
+
+Because the screen no longer locks by itself while this is on, lock it with ⌃⌘Q when you walk away.
